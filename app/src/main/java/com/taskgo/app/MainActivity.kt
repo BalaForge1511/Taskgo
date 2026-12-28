@@ -45,7 +45,9 @@ class MainActivity : ComponentActivity() {
         var screen by rememberSaveable { mutableStateOf("Splash") }
         var editId by rememberSaveable { mutableStateOf(0L) }
         var splashDone by rememberSaveable { mutableStateOf(false) }
-        var tick by remember { mutableStateOf(0) }
+        val currentTasks by rememberUpdatedState(tasks)
+        val currentH24 by rememberUpdatedState(h24)
+        val currentTheme by rememberUpdatedState(theme)
 
         LaunchedEffect(dark) {
             val bars = SystemBarStyle.auto(AColor.TRANSPARENT, AColor.TRANSPARENT) { dark }
