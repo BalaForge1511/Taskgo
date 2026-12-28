@@ -20,10 +20,12 @@ fun EditScreen(task: Task?, h24: Boolean, save: (Task) -> Unit, delete: (Task) -
     }
     var priority by rememberSaveable { mutableStateOf(task?.priority ?: 1) }
     var category by rememberSaveable { mutableStateOf(task?.category ?: "Personal") }
+    var repeat by rememberSaveable { mutableStateOf(task?.repeat ?: 0) }
     var dialog by rememberSaveable { mutableStateOf("") }
     val time = LocalDateTime.parse(due, KEY)
     val draft = Task(task?.id ?: 0, title.trim(), notes, due, priority, category.trim(),
-        task?.done ?: false, task?.created ?: System.currentTimeMillis())
+        task?.done ?: false, task?.created ?: System.currentTimeMillis()
+        .copy(repeat = repeat, notified = if (task?.due == due) task?.notified.orEmpty() else ""))
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
@@ -41,6 +43,14 @@ fun EditScreen(task: Task?, h24: Boolean, save: (Task) -> Unit, delete: (Task) -
                 FilterChip(priority == i, { priority = i }, { Text(name) })
             }
         }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Once" to 0, "Daily" to 1, "Weekly" to 7, "Monthly" to -1).forEach { (name, v) ->
+                FilterChip(repeat == v, { repeat = v }, { Text(name) })
+            }
+        }
+        OutlinedTextField(if (repeat > 0) repeat.toString() else "",
+            { repeat = it.toIntOrNull()?.coerceIn(0, 365) ?: 0 },
+            label = { Text("Custom: repeat every N days") })
         OutlinedButton({ dialog = "date" }) { Text("Date and time: " + draft.show(h24)) }
         Button({ save(draft) }, Modifier.fillMaxWidth(), enabled = title.isNotBlank()) {
             Text("Save task")
