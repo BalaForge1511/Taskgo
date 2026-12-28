@@ -23,9 +23,20 @@ fun EditScreen(task: Task?, h24: Boolean, save: (Task) -> Unit, delete: (Task) -
     var repeat by rememberSaveable { mutableStateOf(task?.repeat ?: 0) }
     var dialog by rememberSaveable { mutableStateOf("") }
     val time = LocalDateTime.parse(due, KEY)
-    val draft = Task(task?.id ?: 0, title.trim(), notes, due, priority, category.trim(),
-        task?.done ?: false, task?.created ?: System.currentTimeMillis()
-        .copy(repeat = repeat, notified = if (task?.due == due) task?.notified.orEmpty() else ""))
+    val sameTime = task?.due == due
+    val draft = Task(
+        id = task?.id ?: 0,
+        title = title.trim(),
+        notes = notes,
+        due = due,
+        priority = priority,
+        category = category.trim(),
+        done = task?.done ?: false,
+        created = task?.created ?: System.currentTimeMillis(),
+        repeat = repeat,
+        snooze = if (sameTime) task?.snooze.orEmpty() else "",
+        notified = if (sameTime) task?.notified.orEmpty() else ""
+    )
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
@@ -43,7 +54,7 @@ fun EditScreen(task: Task?, h24: Boolean, save: (Task) -> Unit, delete: (Task) -
                 FilterChip(priority == i, { priority = i }, { Text(name) })
             }
         }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Once" to 0, "Daily" to 1, "Weekly" to 7, "Monthly" to -1).forEach { (name, v) ->
                 FilterChip(repeat == v, { repeat = v }, { Text(name) })
             }
