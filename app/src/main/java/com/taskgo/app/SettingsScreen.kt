@@ -77,6 +77,13 @@ fun SettingsScreen(theme: String, h24: Boolean, setTheme: (String) -> Unit, setH
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
         }) { Text("Phone notification settings") }
+
+        Text(
+            "Made by Balaganesh and Vashini",
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 
     if (picking >= 0) {
