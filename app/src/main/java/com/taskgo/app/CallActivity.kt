@@ -54,7 +54,7 @@ class CallActivity : ComponentActivity() {
                     ) {
                         Text("TaskGo reminder", color = Color(0xFFE5C478))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(title, style = MaterialTheme.typography.headlineLarge,
+                            Text(title,TGLogo(Modifier.size(120.dp)) style = MaterialTheme.typography.headlineLarge,
                                 textAlign = TextAlign.Center)
                             Text("This task is overdue. You can finish it.")
                         }
