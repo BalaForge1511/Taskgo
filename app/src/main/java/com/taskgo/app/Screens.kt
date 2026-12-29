@@ -11,22 +11,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 
 @Composable
-fun Message(title: String, text: String, button: String? = null, onClick: () -> Unit = {}) {
-    Column(        if (title == "TASKGO") TGLogo(Modifier.size(140.dp)) Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+fun Message(
+    title: String,
+    text: String,
+    button: String? = null,
+    onClick: () -> Unit = {}
+) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        Arrangement.Center,
+        Alignment.CenterHorizontally
+    ) {
+        if (title == "TASKGO") TGLogo(Modifier.size(140.dp))
         Text(title, style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
         Text(text, textAlign = TextAlign.Center)
-        if (button != null) Button(onClick, Modifier.padding(top = 24.dp)) { Text(button) }
+        if (button != null) {
+            Button(onClick, Modifier.padding(top = 24.dp)) { Text(button) }
+        }
     }
 }
 
 @Composable
+fun rememberNow(): String {
+    var now by remember { mutableStateOf(LocalDateTime.now().format(KEY)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            now = LocalDateTime.now().format(KEY)
+        }
+    }
+    return now
+}
+
+@Composable
 fun Home(tasks: List<Task>, open: (String) -> Unit) {
-    val now = LocalDateTime.now().format(KEY)
+    val now = rememberNow()
     val done = tasks.count { it.done }
     val progress by animateFloatAsState(
         if (tasks.isEmpty()) 0f else done.toFloat() / tasks.size, label = "progress")
@@ -56,11 +81,17 @@ fun Home(tasks: List<Task>, open: (String) -> Unit) {
 }
 
 @Composable
-fun TaskList(mode: String, tasks: List<Task>, h24: Boolean, edit: (Task) -> Unit, toggle: (Task) -> Unit) {
+fun TaskList(
+    mode: String,
+    tasks: List<Task>,
+    h24: Boolean,
+    edit: (Task) -> Unit,
+    toggle: (Task) -> Unit
+) {
     var search by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf("Date") }
     var filter by rememberSaveable { mutableStateOf(-1) }
-    val now = LocalDateTime.now().format(KEY)
+    val now = rememberNow()
     val list = tasks.filter {
         (mode != "Upcoming" || (!it.done && it.due > now)) &&
         (mode != "Completed" || it.done) &&
