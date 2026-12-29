@@ -2,13 +2,18 @@ package com.taskgo.app
 
 import android.annotation.SuppressLint
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 import java.time.ZoneId
+
+fun millis(text: String): Long = LocalDateTime.parse(text, KEY)
+    .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
 object ReminderScheduler {
     fun intent(c: Context, id: Long, action: String): PendingIntent = PendingIntent.getBroadcast(
@@ -18,17 +23,36 @@ object ReminderScheduler {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     @SuppressLint("MissingPermission", "ScheduleExactAlarm")
-    fun schedule(c: Context, t: Task) {
+    fun set(c: Context, at: Long, pending: PendingIntent) {
         val alarms = c.getSystemService(AlarmManager::class.java)
-        val pending = intent(c, t.id, "FIRE")
-        alarms.cancel(pending)
-        if (t.done || t.next == t.notified) return
-        val time = LocalDateTime.parse(t.next, KEY).atZone(ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        val at = maxOf(time, System.currentTimeMillis() + 1000)
+        val time = maxOf(at, System.currentTimeMillis() + 1000)
         if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pending)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pending)
+    }
+
+    suspend fun schedule(c: Context, t: Task) {
+        val alarms = c.getSystemService(AlarmManager::class.java)
+
+        // Normal reminder
+        val reminder = intent(c, t.id, "FIRE")
+        alarms.cancel(reminder)
+        if (!t.done && t.next != t.notified) set(c, millis(t.next), reminder)
+
+        // Overdue call
+        val call = intent(c, t.id, "CALL")
+        alarms.cancel(call)
+        val every = c.store.data.first()[everyKey(t.priority)] ?: defaultEvery(t.priority)
+        if (t.done || t.repeat != 0 || every == 0) {
+            c.getSystemService(NotificationManager::class.java)
+                .cancel(ReminderWorker.CALL_ID + t.id.toInt())
+            return
+        }
+        val log = c.getSharedPreferences("calls", Context.MODE_PRIVATE)
+        val due = millis(t.next)
+        val last = log.getLong("${t.id}", 0)
+        val at = if (last < due) due + 60_000 else last + every * 60_000L
+        set(c, maxOf(at, log.getLong("any", 0) + 60_000), call)
     }
 
     suspend fun save(c: Context, t: Task) {
@@ -38,9 +62,11 @@ object ReminderScheduler {
 
     suspend fun delete(c: Context, t: Task) {
         schedule(c, t.copy(done = true))
-        c.getSystemService(android.app.NotificationManager::class.java).cancel(t.id.toInt())
+        c.getSystemService(NotificationManager::class.java).cancel(t.id.toInt())
         Db.get(c).tasks().delete(t)
     }
 
-    suspend fun syncAll(c: Context) = Db.get(c).tasks().list().forEach { schedule(c, it) }
+    suspend fun syncAll(c: Context) {
+        Db.get(c).tasks().list().forEach { schedule(c, it) }
+    }
 }
