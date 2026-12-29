@@ -15,7 +15,7 @@ import java.time.LocalDateTime
 
 @Composable
 fun Message(title: String, text: String, button: String? = null, onClick: () -> Unit = {}) {
-    Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+    Column(        if (title == "TASKGO") TGLogo(Modifier.size(140.dp)) Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         Text(title, style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
