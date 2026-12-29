@@ -26,9 +26,11 @@ object ReminderScheduler {
     fun set(c: Context, at: Long, pending: PendingIntent) {
         val alarms = c.getSystemService(AlarmManager::class.java)
         val time = maxOf(at, System.currentTimeMillis() + 1000)
-        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pending)
-        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pending)
+        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+            val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE)
+            alarms.setAlarmClock(AlarmManager.AlarmClockInfo(time, open), pending)
+        } else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pending)
     }
 
     suspend fun schedule(c: Context, t: Task) {
@@ -51,7 +53,8 @@ object ReminderScheduler {
         val log = c.getSharedPreferences("calls", Context.MODE_PRIVATE)
         val due = millis(t.next)
         val last = log.getLong("${t.id}", 0)
-        val at = if (last < due) due + 60_000 else last + every * 60_000L
+        val at = if (last < due) due else last + every * 60_000L
+        // Keeps two calls from ringing over each other
         set(c, maxOf(at, log.getLong("any", 0) + 60_000), call)
     }
 
