@@ -50,21 +50,32 @@ class CallActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Column(
                         Modifier.safeDrawingPadding().padding(32.dp),
-                        Arrangement.SpaceBetween, Alignment.CenterHorizontally
+                        Arrangement.SpaceBetween,
+                        Alignment.CenterHorizontally
                     ) {
-                        Text("TaskGo reminder", color = Color(0xFFE5C478))
+                        Text("TaskGo reminder", color = Color(0xFFD4AF5A))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(title,TGLogo(Modifier.size(120.dp)) style = MaterialTheme.typography.headlineLarge,
-                                textAlign = TextAlign.Center)
+                            TGLogo(Modifier.size(120.dp))
+                            Text(
+                                title,
+                                style = MaterialTheme.typography.headlineLarge,
+                                textAlign = TextAlign.Center
+                            )
                             Text("This task is overdue. You can finish it.")
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                            Button({ end(false) }, colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFD64550),
-                                contentColor = Color.White)) { Text("Decline") }
-                            Button({ end(true) }, colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2E9E62),
-                                contentColor = Color.White)) { Text("Answer") }
+                            Button(
+                                onClick = { end(false) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFD64550),
+                                    contentColor = Color.White)
+                            ) { Text("Decline") }
+                            Button(
+                                onClick = { end(true) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF2E9E62),
+                                    contentColor = Color.White)
+                            ) { Text("Answer") }
                         }
                     }
                 }
