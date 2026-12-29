@@ -79,7 +79,7 @@ fun SettingsScreen(theme: String, h24: Boolean, setTheme: (String) -> Unit, setH
         }) { Text("Phone notification settings") }
 
         Text(
-            "Made by Balaganesh and Vashini",
+            "Made by Balaganesh and Varshini",
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
